@@ -228,3 +228,22 @@ reported both with and without it. Failure reasons the script's rules cannot
 decide, or that the evidence contradicts, are written by hand in
 `docs/results/failure-notes-study50.json` and marked as the analyst's
 judgement.
+
+## Known issues and limitations
+
+- `scripts/score.py` reads its question and alias files from fixed paths in
+  the repository. The final ontology study50 run was scored through a
+  temporary wrapper that only redirected those paths; re-scoring the
+  baseline the same way reproduced its committed scores exactly.
+- The answer clean-up rule in `normalize_answer` (`scripts/run_condition.py`)
+  treats abbreviations such as "Mr.", "St." and "Dr." as sentence ends. It
+  cut one answer in the ontology study50 run ("Mr. Ace" to "Mr") and changed
+  no score.
+- One paragraph (`p_9e1f6f5827ff743f`) failed to index in the ontology
+  study50 run. The comparison is reported with and without the affected
+  question.
+- Repeated query runs were not done, so run-to-run variation is unmeasured.
+- Full reproduction takes about 7 hours of indexing and 3 hours of querying
+  per condition on an Apple M1.
+
+The full list of limitations is in `docs/results/main-results.md`.
