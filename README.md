@@ -177,7 +177,12 @@ spaces, collapsed whitespace). The rule is documented in the script.
 
 ```
 python scripts/relation_conformance.py --condition ontology --subset smoke10
+python scripts/relation_conformance.py --condition ontology --subset study50 --run-label v2
+python scripts/relation_conformance.py --run-dir runs/ontology-v2/study50
 ```
+
+`--run-label` reads the labelled directory `runs/<condition>-<LABEL>/<subset>/`,
+the same naming rule as `run_condition.py`; `--run-dir` reads any run directory.
 
 Score the ontology run and compare it with the baseline. The comparison reads
 both runs' `scores.json`, so score each condition first:

@@ -2,9 +2,15 @@
 
     python scripts/relation_conformance.py --condition ontology --subset mini
     python scripts/relation_conformance.py --condition baseline --subset smoke10 --json
+    python scripts/relation_conformance.py --condition ontology --subset study50 --run-label v2
+    python scripts/relation_conformance.py --run-dir runs/ontology-v2/study50
 
-Reads runs/<condition>/<subset>/lightrag/graph_chunk_entity_relation.graphml
-and ontology/ontology.json. Nothing is written.
+Reads <run dir>/lightrag/graph_chunk_entity_relation.graphml and
+ontology/ontology.json. Nothing is written. The run directory is --run-dir, or
+runs/<condition>/<subset>, or with --run-label LABEL
+runs/<condition>-<LABEL>/<subset>, the naming rule of scripts/run_condition.py
+(SCRUM-33), repeated in run_dir_for below so this script stays standard
+library only.
 
 Rule. A relation (graph edge) conforms when its `keywords` string, normalized,
 equals one ontology relation label, normalized. Normalization: lowercase,
@@ -49,6 +55,12 @@ def type_key(text: str | None) -> str:
     return re.sub(r"[\s_]+", "", (text or "").lower())
 
 
+def run_dir_for(condition: str, subset: str, run_label: str | None = None) -> Path:
+    """runs/<condition>/<subset>, or runs/<condition>-<run_label>/<subset>."""
+    name = condition if run_label is None else f"{condition}-{run_label}"
+    return RUNS_DIR / name / subset
+
+
 def read_graph(path: Path) -> tuple[list[dict], list[dict]]:
     """Nodes and edges of a GraphML file as attribute dicts."""
     root = ET.parse(path).getroot()
@@ -87,19 +99,29 @@ def measure(nodes: list[dict], edges: list[dict], ontology: dict) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--condition", required=True)
-    parser.add_argument("--subset", required=True)
+    parser.add_argument("--condition")
+    parser.add_argument("--subset")
+    parser.add_argument("--run-label", help="read runs/<condition>-<LABEL>/<subset>")
+    parser.add_argument("--run-dir", type=Path, help="read this run directory instead")
     parser.add_argument("--json", action="store_true", help="print the full result as JSON")
     args = parser.parse_args()
-    path = RUNS_DIR / args.condition / args.subset / "lightrag" / GRAPH_FILE
+    if args.run_dir is not None:
+        if args.condition or args.subset or args.run_label:
+            parser.error("give --run-dir alone, or --condition and --subset")
+        run_dir = args.run_dir.resolve()
+    elif args.condition and args.subset:
+        run_dir = run_dir_for(args.condition, args.subset, args.run_label)
+    else:
+        parser.error("give --run-dir, or --condition and --subset")
+    path = run_dir / "lightrag" / GRAPH_FILE
     if not path.exists():
-        raise SystemExit(f"No graph: {path.relative_to(ROOT)}")
+        raise SystemExit(f"No graph: {path}")
     result = measure(*read_graph(path), json.loads(ONTOLOGY_PATH.read_text(encoding="utf-8")))
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
     share = "n/a" if result["conformance"] is None else f"{100 * result['conformance']:.1f}%"
-    print(f"{args.condition}/{args.subset}: {result['conforming']} of {result['relations']} relations "
+    print(f"{run_dir.parent.name}/{run_dir.name}: {result['conforming']} of {result['relations']} relations "
           f"conform ({share}); {result['multi_keyword_relations']} carry several comma-separated keywords")
     print(f"entities: {result['entities']}, {result['entities_outside_ontology_types']} with a type "
           f"outside the ontology {result['entity_types_outside_ontology']}")
