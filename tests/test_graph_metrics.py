@@ -139,6 +139,37 @@ class MetricsTest(unittest.TestCase):
         self.assertEqual(m["duplicate_rate"], 0.5)
 
 
+class StructureTest(unittest.TestCase):
+    def test_dates_and_relation_label_entities(self):
+        ontology = {"entity_types": [], "relation_types": [
+            {"relation": "date of birth", "range": ["Date"]},
+            {"relation": "place of birth", "range": ["Facility", "Location"]},
+            {"relation": "father", "range": ["Human"]},
+        ]}
+        nodes = [
+            {"entity_id": "Siemowit V", "entity_type": "human"},
+            {"entity_id": "1389", "entity_type": "date"},           # date-named, typed date
+            {"entity_id": "2 March 1442", "entity_type": "other"},  # date-named, not typed date
+            {"entity_id": "1360s", "entity_type": "date"},          # typed date, not date-named
+            {"entity_id": "Place of Birth (Sweden)", "entity_type": "location"},  # label after paren removal
+            {"entity_id": "Father", "entity_type": "human"},        # label
+            {"entity_id": "Fathers", "entity_type": "human"},       # not a label
+        ]
+        edges = [{"keywords": "date of birth"}, {"keywords": "Date_of_Birth"}, {"keywords": "father"},
+                 {"keywords": "date of birth,father"}]
+        endpoints = [("Siemowit V", "1389"), ("Siemowit V", "1360s"), ("Father", "Siemowit V"),
+                     ("2 March 1442", "1389")]
+        m = gm.structure(nodes, edges, endpoints, ontology)
+        self.assertEqual(m["entities_typed_date"], 2)
+        self.assertEqual(m["date_named_entities"], 2)
+        # Edges 1 and 2 carry a Date-range label; the merged edge 4 does not conform.
+        self.assertEqual(m["date_relations_by_label"], 2)
+        # Edges 1 and 4 touch a date-named entity; "1360s" is not date-named.
+        self.assertEqual(m["date_relations_by_endpoint"], 2)
+        self.assertEqual(m["relation_label_entity_names"], ["Father", "Place of Birth (Sweden)"])
+        self.assertEqual(m["relation_label_entities"], 2)
+
+
 class SampleTest(unittest.TestCase):
     def test_one_pair_per_drawn_cluster(self):
         runs = [("g1", Path("."), gm.metrics(NODES, EDGES, ONTOLOGY)),
