@@ -32,15 +32,17 @@ committed manifest (`questions_50.jsonl` `dda89d59…`, `corpus_50.jsonl`
 | 2 | interrupted | 2026-11-07 20:45 | 2026-11-07 21:48 | 3,782 s | 93 | 205,244 + 23,914 | 44 | 17,696 |
 | 3 | interrupted | 2026-11-19 21:46 | 2026-11-19 22:49 | 3,807 s | 137 | 265,584 + 36,514 | 57 | 28,390 |
 | 4 | completed | 2026-11-20 20:08 | 2026-11-20 23:59 | 13,812.4 s (indexing) | 194 | 1,077,832 + 130,585 | 232 | 96,992 |
-| All | | | | 27,006 s | | 1,981,341 + 242,213 | 426 | 181,669 |
+| All | | | | 26,997.4 s (7.5 h) | | 1,981,341 + 242,213 | 426 | 181,669 |
 
 Wall-clock for sessions 1 to 3 is ended minus started; the manifest records
 `indexing_wall_s` only for the completed session, which processed 232
-paragraphs at 59.5 s per paragraph. Over all four sessions, 27,006 s for 427
-paragraphs is 63.2 s per paragraph, including start-up and warm-up. For
-comparison, the baseline took 2 sessions, 16,685.1 s for its completed
-session (278 paragraphs, 60.0 s per paragraph); its interrupted session
-recorded no token counts.
+paragraphs at 59.5 s per paragraph. The total adds the completed session's
+`indexing_wall_s` to the interrupted sessions' elapsed times, the convention
+of `docs/results/baseline-study50.md`: 26,997.4 s for 427 paragraphs is
+63.2 s per paragraph, including start-up and warm-up. The baseline, by the
+same rule, took 24,872 s in 2 sessions (58.2 s per paragraph); its
+interrupted session recorded no token counts, so the token totals of the two
+conditions are not comparable.
 
 ## Failed paragraph
 
