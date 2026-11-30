@@ -1,0 +1,104 @@
+"""Tests for scripts/main_results.py (SCRUM-23).
+
+    python -m unittest discover -s tests
+
+No model is called and no file under docs/ is written: every input and the
+output are in a temporary directory.
+"""
+
+import contextlib
+import io
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+
+import main_results as mr  # noqa: E402
+
+
+def row(qid, qtype, right, recall=1.0, gold="Paris", answer=None):
+    return {"question_id": qid, "type": qtype, "gold_answer": gold,
+            "predicted_answer": answer or (gold if right else "unknown"),
+            "em": float(right), "em_alias": float(right), "f1": float(right), "f1_alias": float(right),
+            "retrieval_recall": recall}
+
+
+# A: q1 inference wrong, q2 inference wrong, q3 inference right, q4 comparison wrong.
+# B: q1 right (disagreement), q2 wrong (both wrong), q3 right (both right), q4 wrong.
+A_ROWS = [row("q1", "inference", 0), row("q2", "inference", 0), row("q3", "inference", 1),
+          row("q4", "comparison", 0, recall=0.5, gold="yes")]
+B_ROWS = [row("q1", "inference", 1), row("q2", "inference", 0), row("q3", "inference", 1),
+          row("q4", "comparison", 0, recall=0.5, gold="yes")]
+
+
+class TableTest(unittest.TestCase):
+    def test_markdown_table(self):
+        text = "# T\n\n## Metrics\n\n| Measure | baseline | ontology v2 |\n|---|---|---|\n| Entities | 3 | 4 |\n\nend\n"
+        rows = mr.markdown_table(text, "Metrics")
+        self.assertEqual(rows[""], ["baseline", "ontology v2"])
+        self.assertEqual(rows["Entities"], ["3", "4"])
+        self.assertEqual(mr.markdown_table(text, "Missing"), {})
+
+
+class CasesTest(unittest.TestCase):
+    def test_selection_with_both_runs(self):
+        a, b = {"per_question": A_ROWS}, {"per_question": B_ROWS}
+        # inference: q1 (disagreement) before q2 (both wrong); q3 both right is never chosen.
+        self.assertEqual(mr.select_cases(a, b, {}), ["q1", "q2", "q4"])
+        # A question with a failed gold paragraph is added at the end.
+        self.assertEqual(mr.select_cases(a, b, {"q3": ["ontology v2"]}), ["q1", "q2", "q4", "q3"])
+
+    def test_selection_with_baseline_only(self):
+        self.assertEqual(mr.select_cases({"per_question": A_ROWS}, None, {}), ["q1", "q2", "q4"])
+
+    def test_reasons(self):
+        s = A_ROWS[0]
+        self.assertEqual(mr.reason("q3", "baseline", A_ROWS[2], {}, {}, {}), "right")
+        self.assertEqual(mr.reason("q1", "baseline", s, {}, {"q1": {"baseline": "hand note"}}, {}), "hand note")
+        self.assertEqual(mr.reason("q1", "ontology v2", s, {"q1": ["ontology v2"]}, {}, {}),
+                         "retrieval (gold paragraph failed in the index)")
+        self.assertEqual(mr.reason("q4", "baseline", A_ROWS[3], {}, {}, {}),
+                         "retrieval (gold paragraph not retrieved)")
+        self.assertEqual(mr.reason("q1", "baseline", s, {}, {}, {"baseline": {"paris"}}),
+                         "answer generation (gold retrieved, answer entity in the graph)")
+        self.assertEqual(mr.reason("q1", "baseline", s, {}, {}, {"baseline": {"london"}}),
+                         "extraction (answer entity not in the graph)")
+        self.assertTrue(mr.reason("q1", "baseline", s, {}, {}, {}).startswith("PENDING"))
+        self.assertEqual(mr.reason("q1", "baseline", None, {}, {}, {}), "PENDING")
+
+
+class DocumentTest(unittest.TestCase):
+    def run_main(self, tmp: Path, *extra: str) -> str:
+        argv = [f"--{k}={tmp / v}" for k, v in [
+            ("a-scores", "a.json"), ("b-scores", "b.json"), ("paired", "p.json"), ("a-manifest", "am.json"),
+            ("b-manifest", "bm.json"), ("b-index-manifest", "bi.json"), ("graph-metrics", "g.md"),
+            ("dup", "d.md"), ("notes", "n.json"), ("questions", "q.jsonl"), ("out", "out.md")]]
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            mr.main(argv + list(extra))
+        return out.getvalue()
+
+    def test_pending_when_ontology_inputs_are_missing(self):
+        scores = {"overall": {"n": 4}, "by_type": {}, "per_question": A_ROWS,
+                  "provenance": {"results_sha256": "a" * 64}}
+        for m in mr.score.METRICS:
+            scores["overall"][m] = {"mean": 0.25, "ci95": [0.0, 0.75]}
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            (tmp / "a.json").write_text(json.dumps(scores), encoding="utf-8")
+            printed = self.run_main(tmp)
+            text = (tmp / "out.md").read_text(encoding="utf-8")
+            self.assertIn("| overall | 4 | baseline | 25.0 [0.0, 75.0] |", text)
+            self.assertIn("| overall | 4 | ontology v2 | PENDING |", text)
+            self.assertIn("PENDING: provisional selection", text)
+            self.assertTrue(printed.strip().endswith("PENDING"), printed)
+            with self.assertRaises(SystemExit):
+                self.run_main(tmp)  # refuses to overwrite
+            with self.assertRaises(SystemExit):
+                self.run_main(tmp, "--overwrite", "--require-complete")
+
+
+if __name__ == "__main__":
+    unittest.main()
