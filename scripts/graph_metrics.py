@@ -50,6 +50,21 @@ links, and a cluster has two or more entities.
 duplicate rate = (entities in clusters - clusters) / entities, the share of
 entities that would disappear if each cluster were merged into one.
 
+Dates and relation-label entities (SCRUM-34). These are the structural
+measures of docs/results/ontology-v2-vs-v1-smoke10.md, now computed here:
+
+- Entities typed date: the stored type is "date".
+- Date-named entities: the name is a date by DATE_NAME in
+  scripts/compare_conditions.py (a bare year, or a day, month name, and year,
+  or a month name and year). The model's type is not used.
+- Date relations by label: edges whose keywords, normalized, equal an
+  ontology relation whose range is exactly ["Date"] (date of birth, date of
+  death, inception, publication date in ontology v2).
+- Date relations by endpoint: edges with a date-named entity at either end.
+- Entities named as a relation label: the name, with one trailing
+  parenthetical removed and normalized as relation keywords are, equals an
+  ontology relation label: "Place of Birth (Sweden)" counts.
+
 A flagged pair is any two entities in the same cluster. Its reason is
 "normalized match", "containment", or "same cluster" (linked only through
 other members).
@@ -71,6 +86,7 @@ import unicodedata
 from pathlib import Path
 
 import relation_conformance as rcf
+from compare_conditions import DATE_NAME, _edge_endpoints
 
 ROOT = Path(__file__).resolve().parent.parent
 ARTICLES = {"the", "a", "an"}
@@ -167,6 +183,31 @@ def metrics(nodes: list[dict], edges: list[dict], ontology: dict) -> dict:
     return result
 
 
+def structure(nodes: list[dict], edges: list[dict], endpoints: list[tuple[str, str]], ontology: dict) -> dict:
+    """Date and relation-label measures; endpoints are (source, target) node ids, one per edge."""
+    labels = {rcf.normalize(r["relation"]) for r in ontology["relation_types"]}
+    date_labels = {rcf.normalize(r["relation"]) for r in ontology["relation_types"] if r.get("range") == ["Date"]}
+    names = [n.get("entity_id") or "" for n in nodes]
+    date_named = sorted(n for n in names if DATE_NAME.match(n.strip()))
+    label_named = sorted(n for n in names if rcf.normalize(TRAILING_PAREN.sub("", n)) in labels)
+    dates = set(date_named)
+    return {
+        "entities_typed_date": sum(rcf.type_key(n.get("entity_type")) == "date" for n in nodes),
+        "date_named_entities": len(date_named),
+        "date_relations_by_label": sum(rcf.normalize(e.get("keywords")) in date_labels for e in edges),
+        "date_relations_by_endpoint": sum(s in dates or t in dates for s, t in endpoints),
+        "relation_label_entities": len(label_named),
+        "relation_label_entity_names": label_named,
+    }
+
+
+def run_metrics(run_dir: Path, ontology: dict) -> dict:
+    """metrics() and structure() of the graph in one run directory."""
+    path = graph_path(run_dir)
+    nodes, edges = rcf.read_graph(path)
+    return {**metrics(nodes, edges, ontology), **structure(nodes, edges, _edge_endpoints(path), ontology)}
+
+
 def graph_path(run_dir: Path) -> Path:
     path = run_dir / "lightrag" / rcf.GRAPH_FILE
     if not path.exists():
@@ -221,6 +262,11 @@ def report(runs: list[tuple[str, Path, dict]], ontology_path: Path, subset: str)
         row("Entities in duplicate clusters", lambda m: str(m["entities_in_duplicate_clusters"])),
         row("Duplicate rate", lambda m: f"({m['entities_in_duplicate_clusters']} - {m['duplicate_clusters']}) / {m['entities']} ({pct(m['duplicate_rate'])})"),
         row("Flagged duplicate pairs", lambda m: str(m["flagged_pairs"])),
+        row("Entities typed `date`", lambda m: str(m["entities_typed_date"])),
+        row("Date-named entities", lambda m: str(m["date_named_entities"])),
+        row("Date relations, by label", lambda m: str(m["date_relations_by_label"])),
+        row("Date relations, edges with a date-named entity at either end", lambda m: str(m["date_relations_by_endpoint"])),
+        row("Entities named as a relation label", lambda m: str(m["relation_label_entities"])),
         "",
         "The baseline prompt never showed the ontology, so the baseline's entity-type conformance "
         "reflects only how close LightRAG's default type names (person, organization, location, ...) "
@@ -237,6 +283,9 @@ def report(runs: list[tuple[str, Path, dict]], ontology_path: Path, subset: str)
             f"{label}, types outside the ontology: {outside}.",
             "",
         ]
+    lines += ["## Entities named as a relation label", ""]
+    for label, _, m in runs:
+        lines += [f"{label}: " + (", ".join(f"`{n}`" for n in m["relation_label_entity_names"]) or "none") + ".", ""]
     lines += ["## Duplicate clusters", ""]
     for label, _, m in runs:
         lines += [f"### {label}", ""]
@@ -303,7 +352,7 @@ def main() -> int:
     for spec in args.run + ([f"run={args.run_dir}"] if args.run_dir else []):
         label, _, run_dir = spec.partition("=")
         run_dir = Path(run_dir).resolve()
-        runs.append((label, run_dir, metrics(*rcf.read_graph(graph_path(run_dir)), ontology)))
+        runs.append((label, run_dir, run_metrics(run_dir, ontology)))
     if not runs:
         parser.error("give --run-dir or --run")
 
