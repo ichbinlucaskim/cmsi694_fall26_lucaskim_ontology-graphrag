@@ -70,12 +70,41 @@ class CasesTest(unittest.TestCase):
         self.assertEqual(mr.reason("q1", "baseline", None, {}, {}, {}), "PENDING")
 
 
+class FallbackTest(unittest.TestCase):
+    QUESTIONS = {"q1": {"question": "Which film, X or Mr. Ace?", "answer": "X Lying", "answer_id": "Q1"},
+                 "q2": {"question": "Who?", "answer": "Alexandra", "answer_id": "Q2"}}
+    SRC = {"aliases": "al.jsonl"}
+
+    def summary(self, *changed):
+        return {"fallback_changed": [{"row": n, "question_id": q, "raw": r, "normalized": z}
+                                     for n, q, r, z in changed]}
+
+    def test_rows_named_with_raw_and_normalized(self):
+        qb = self.summary((1, "q1", "Mr. Ace", "Mr"), (2, "q2", "Alexandra [8].\n\nMore", "Alexandra"))
+        text = "\n".join(mr.fallback_section(self.summary(), qb, self.QUESTIONS, {"Q1": ["X"]}, self.SRC))
+        self.assertIn("- **baseline:** 0 row(s) changed.", text)
+        self.assertIn("- **ontology v2:** 2 row(s) changed.", text)
+        self.assertIn('| ontology v2 | 1 | Which film, X or Mr. Ace? (`q1`) | X Lying | `"Mr. Ace"` | `"Mr"` '
+                      "| 0 / 0 | 0.00 / 0.00 |", text)
+        self.assertIn('`"Alexandra [8].\\n\\nMore"` | `"Alexandra"` | 0 / 1 | 0.50 / 1.00 |', text)
+        self.assertIn("changed the score of 1 of these 2 row(s).", text)
+        self.assertIn("gold answer and its aliases", text)
+
+    def test_pending_without_manifest_or_questions(self):
+        qb = self.summary((1, "q1", "Mr. Ace", "Mr"))
+        text = "\n".join(mr.fallback_section(None, qb, None, None, self.SRC))
+        self.assertIn("- **baseline:** PENDING: query manifest not committed yet.", text)
+        self.assertIn("PENDING: question text and gold answers need --questions.", text)
+        self.assertIn("`al.jsonl` not found", text)
+
+
 class DocumentTest(unittest.TestCase):
     def run_main(self, tmp: Path, *extra: str) -> str:
         argv = [f"--{k}={tmp / v}" for k, v in [
             ("a-scores", "a.json"), ("b-scores", "b.json"), ("paired", "p.json"), ("a-manifest", "am.json"),
             ("b-manifest", "bm.json"), ("b-index-manifest", "bi.json"), ("graph-metrics", "g.md"),
-            ("dup", "d.md"), ("notes", "n.json"), ("questions", "q.jsonl"), ("out", "out.md")]]
+            ("dup", "d.md"), ("notes", "n.json"), ("questions", "q.jsonl"), ("aliases", "al.jsonl"),
+            ("out", "out.md")]]
         with contextlib.redirect_stdout(io.StringIO()) as out:
             mr.main(argv + list(extra))
         return out.getvalue()

@@ -64,30 +64,43 @@ From the run manifests `docs/results/baseline-study50-manifest.json` and `docs/r
 
 | Measure | baseline | ontology v2 |
 |---|---|---|
-| Index sessions | 2 | PENDING |
-| Index wall-clock, all sessions | 24,872.1 s (6.9 h) | PENDING |
-| Seconds per paragraph, all sessions | 58.2 | PENDING |
-| Seconds per paragraph, completed session | 60.0 (278 paragraphs) | PENDING |
-| Index LLM tokens, prompt + completion | 525,646 + 157,887 (1 session(s) not recorded) | PENDING |
-| Index LLM calls | 278 | PENDING |
-| Index embedding tokens | 126,785 | PENDING |
-| Paragraphs processed | 427 of 427 | PENDING |
-| Query wall-clock | 11,486.2 s (3.2 h) | PENDING |
-| Query seconds per question | 229.7 | PENDING |
-| Query LLM tokens, prompt + completion | 744,610 + 1,954 | PENDING |
-| Query LLM calls | 100 | PENDING |
+| Index sessions | 2 | 4 |
+| Index wall-clock, all sessions | 24,872.1 s (6.9 h) | 26,997.4 s (7.5 h) |
+| Seconds per paragraph, all sessions | 58.2 | 63.2 |
+| Seconds per paragraph, completed session | 60.0 (278 paragraphs) | 59.5 (232 paragraphs) |
+| Index LLM tokens, prompt + completion | 525,646 + 157,887 (1 session(s) not recorded) | 1,981,341 + 242,213 |
+| Index LLM calls | 278 | 426 |
+| Index embedding tokens | 126,785 | 181,669 |
+| Paragraphs processed | 427 of 427 | 426 of 427 |
+| Query wall-clock | 11,486.2 s (3.2 h) | 10,364.8 s (2.9 h) |
+| Query seconds per question | 229.7 | 207.3 |
+| Query LLM tokens, prompt + completion | 744,610 + 1,954 | 675,055 + 1,949 |
+| Query LLM calls | 100 | 100 |
 
 ## Provenance
 
 | | baseline | ontology v2 |
 |---|---|---|
-| Index commit | `2b358d2` | PENDING |
-| Query commit | `fca12d5` (dirty) | PENDING |
-| Shared config sha256 (query) | `0462fab880d2…` | PENDING |
-| Query seed, LLM cache | 694, off | PENDING |
+| Index commit | `2b358d2` | `2bc6cf1` |
+| Query commit | `fca12d5` (dirty) | `2bc6cf1` |
+| Shared config sha256 (query) | `0462fab880d2…` | `0462fab880d2…` |
+| Query seed, LLM cache | 694, off | 694, off |
 | Results sha256 | `2b01ce8b86f7…` | PENDING |
-| Query on an incomplete index | no | PENDING |
-| Answer-normalization fallback rows | 0 | PENDING |
+| Query on an incomplete index | no | yes |
+| Answer-normalization fallback rows | 0 | 1 |
+
+## Answer normalization fallback
+
+The query stores the model's raw answer and a normalized one (`normalize_answer` in `scripts/run_condition.py`), and scores the normalized one. The rows the rule changed, beyond stripping whitespace, are listed in each query manifest. Both answers are shown exactly, as JSON strings, and both are scored against the gold answer and its aliases.
+
+- **baseline:** 0 row(s) changed.
+- **ontology v2:** 1 row(s) changed.
+
+| Condition | # | Question | Gold | Raw answer | Normalized answer | EM (aliases), raw / normalized | F1 (aliases), raw / normalized |
+|---|---|---|---|---|---|---|---|
+| ontology v2 | 44 | Which film has the director who died later, Jára Cimrman Lying, Sleeping or Mr. Ace? (`8474fb5e08a811ebbd7fac1f6bf848b6`) | Jára Cimrman Lying, Sleeping | `"Mr. Ace"` | `"Mr"` | 0 / 0 | 0.00 / 0.00 |
+
+The normalization changed the score of 0 of these 1 row(s).
 
 ## Failure cases
 
@@ -97,14 +110,17 @@ PENDING: provisional selection from the baseline alone; ontology v2 answers not 
 
 | # | Type | Question | Gold | baseline answer | ontology v2 answer | Gold retrieved (baseline / ontology v2) | Likely reason, baseline | Likely reason, ontology v2 |
 |---|---|---|---|---|---|---|---|---|
-| 1 | inference | Who is the maternal grandmother of Siemowit V Of Masovia? (`c8c5f3ee0baf11ebab90acde48001122`) | Uliana of Tver | unknown | PENDING | all / PENDING | PENDING: extraction or answer generation; decide by hand | PENDING |
-| 2 | inference | Who is Richard Burke, 4Th Earl Of Clanricarde's paternal grandfather? (`36a3fe2a0baf11ebab90acde48001122`) | Richard Burke, 2nd Earl of Clanricarde | Ulick Burke, 3rd Earl of Clanricarde | PENDING | all / PENDING | PENDING: extraction or answer generation; decide by hand | PENDING |
-| 3 | compositional | Where did Thep Kasattri's father die? (`d4ae7b5e0bdc11eba7f7acde48001122`) | Ayutthaya | unknown | PENDING | all / PENDING | PENDING: extraction or answer generation; decide by hand | PENDING |
-| 4 | compositional | What is the place of birth of the performer of song Pluto (Song)? (`e61479860bda11eba7f7acde48001122`) | Reykjavík | Kingston | PENDING | all / PENDING | PENDING: extraction or answer generation; decide by hand | PENDING |
+| 1 | inference | Who is the maternal grandmother of Siemowit V Of Masovia? (`c8c5f3ee0baf11ebab90acde48001122`) | Uliana of Tver | unknown | PENDING | all / PENDING | answer generation (gold retrieved, answer entity in the graph) | PENDING |
+| 2 | inference | Who is Richard Burke, 4Th Earl Of Clanricarde's paternal grandfather? (`36a3fe2a0baf11ebab90acde48001122`) | Richard Burke, 2nd Earl of Clanricarde | Ulick Burke, 3rd Earl of Clanricarde | PENDING | all / PENDING | answer generation (gold retrieved, answer entity in the graph) | PENDING |
+| 3 | compositional | Where did Thep Kasattri's father die? (`d4ae7b5e0bdc11eba7f7acde48001122`) | Ayutthaya | unknown | PENDING | all / PENDING | extraction (answer entity not in the graph) | PENDING |
+| 4 | compositional | What is the place of birth of the performer of song Pluto (Song)? (`e61479860bda11eba7f7acde48001122`) | Reykjavík | Kingston | PENDING | all / PENDING | answer generation (gold retrieved, answer entity in the graph) | PENDING |
 | 5 | comparison | Are both movies, Naked Tango and Algiers (Film), from the same country? (`f998c58c091b11ebbdaeac1f6bf848b6`) | yes | no | PENDING | all / PENDING | PENDING: extraction or answer generation; decide by hand | PENDING |
-| 6 | comparison | Which film was released earlier, The Apocalypse Code or Just Imagine? (`77119398087411ebbd67ac1f6bf848b6`) | Just Imagine | The Apocalypse Code | PENDING | all / PENDING | PENDING: extraction or answer generation; decide by hand | PENDING |
-| 7 | bridge_comparison | Which film has the director who was born first, Los Hijos De Fierro or A Pistol For Ringo? (`e82674bd089311ebbd75ac1f6bf848b6`) | A Pistol For Ringo | Los Hijos de Fierro | PENDING | all / PENDING | PENDING: extraction or answer generation; decide by hand | PENDING |
+| 6 | comparison | Which film was released earlier, The Apocalypse Code or Just Imagine? (`77119398087411ebbd67ac1f6bf848b6`) | Just Imagine | The Apocalypse Code | PENDING | all / PENDING | answer generation (gold retrieved, answer entity in the graph) | PENDING |
+| 7 | bridge_comparison | Which film has the director who was born first, Los Hijos De Fierro or A Pistol For Ringo? (`e82674bd089311ebbd75ac1f6bf848b6`) | A Pistol For Ringo | Los Hijos de Fierro | PENDING | all / PENDING | answer generation (gold retrieved, answer entity in the graph) | PENDING |
 | 8 | bridge_comparison | Which film has the director who is older than the other, A Man Of Mayfair or First Love Unlimited?  (`711cc23a088011ebbd6cac1f6bf848b6`) | A Man Of Mayfair | unknown | PENDING | 0.50 / PENDING | retrieval (gold paragraph not retrieved) | PENDING |
+| 9 | compositional | Where was the husband of Emmanuelle Seigner born? (`8ecf15540bdb11eba7f7acde48001122`) | Paris | Paris | PENDING | all / PENDING | right | PENDING |
+
+`8ecf15540bdb11eba7f7acde48001122`: a gold paragraph failed in the ontology v2 index; see `docs/results/ontology-v2-study50-index.md`.
 
 ## Limitations
 
@@ -112,6 +128,6 @@ PENDING: provisional selection from the baseline alone; ontology v2 answers not 
 - **One query run per condition.** Each condition was queried once, with seed 694; repeats (SCRUM-35) were not done, so run-to-run variation is not measured.
 - **A local 7B model.** Extraction and answers both use `qwen2.5:7b-instruct` through Ollama; a larger model could change both conditions.
 - **The ontology was revised once after the smoke run.** v2 adds the Date type after the smoke10 comparison (`docs/results/ontology-v2-vs-v1-smoke10.md`), so the ontology was tuned on 10 of these 50 questions.
-- **Ontology index failures.** PENDING: ontology index manifest not on this branch yet.
+- **1 paragraph(s) failed in the ontology index:** `p_9e1f6f5827ff743f` (426 of 427 processed). See `docs/results/ontology-v2-study50-index.md` and the failure cases above.
 - **The duplicate-entity metric has low precision.** Hand-checked precision was 8/20 (40.0%) on the smoke10 graphs (`docs/results/duplicate-sample-smoke10.md`), so the duplicate rates in the structure table count flagged entities, not confirmed duplicates.
 - **The baseline query ran from a dirty working tree** (commit `fca12d5`), as its manifest records.

@@ -19,7 +19,9 @@ Inputs, all under docs/results/ unless overridden:
 
 plus the frozen study50 questions (--questions, default
 data/processed/2wiki_subset/questions_50.jsonl; its sha256 must equal the one
-in data/subsets/manifest.json). Every number in the output is read from one of
+in data/subsets/manifest.json), and the official aliases (--aliases, default
+data/raw/2wiki/id_aliases.json), used only to score the raw and normalized
+answers of rows the answer-normalization fallback changed. Every number in the output is read from one of
 these files. A part whose input is missing is written as a line starting with
 "PENDING", and the script prints how many there are; --require-complete makes
 any PENDING an error. An existing output is refused unless --overwrite.
@@ -187,6 +189,7 @@ def query_summary(manifest: dict | None) -> dict | None:
         "seed": last["seed"],
         "config_sha256": last["config_sha256"],
         "fallback_rows": last["normalization_fallback"]["rows_changed"],
+        "fallback_changed": last["normalization_fallback"]["changed"],
         "index_incomplete": last.get("index_incomplete"),
     }
 
@@ -391,6 +394,52 @@ def provenance(ia, ib, qa, qb, a, b) -> list[str]:
     return lines
 
 
+def fallback_section(qa, qb, questions, aliases: dict[str, list[str]] | None, src: dict) -> list[str]:
+    """Every row the answer-normalization fallback changed, with its raw and normalized answer."""
+    alias_note = "the gold answer and its aliases" if aliases is not None else (
+        f"the gold answer only (`{src['aliases']}` not found)")
+    lines = [
+        "## Answer normalization fallback",
+        "",
+        "The query stores the model's raw answer and a normalized one (`normalize_answer` in "
+        "`scripts/run_condition.py`), and scores the normalized one. The rows the rule changed, "
+        "beyond stripping whitespace, are listed in each query manifest. Both answers are shown "
+        f"exactly, as JSON strings, and both are scored against {alias_note}.",
+        "",
+    ]
+    rows = []
+    for label, s in ((A_LABEL, qa), (B_LABEL, qb)):
+        if s is None:
+            lines.append(f"- **{label}:** {pending('query manifest not committed yet')}")
+        else:
+            lines.append(f"- **{label}:** {len(s['fallback_changed'])} row(s) changed.")
+            rows += [(label, c) for c in s["fallback_changed"]]
+    lines.append("")
+    if not rows:
+        return lines
+    if questions is None:
+        return lines + [pending("question text and gold answers need --questions"), ""]
+    lines += [
+        "| Condition | # | Question | Gold | Raw answer | Normalized answer "
+        "| EM (aliases), raw / normalized | F1 (aliases), raw / normalized |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    changed_score = 0
+    for label, c in rows:
+        q = questions[c["question_id"]]
+        golds = [q["answer"], *(aliases or {}).get(q["answer_id"], [])]
+        em = [score.best(score.exact_match_score, c[k], golds) for k in ("raw", "normalized")]
+        f1 = [score.best(score.f1_score, c[k], golds) for k in ("raw", "normalized")]
+        changed_score += em[0] != em[1] or f1[0] != f1[1]
+        lines.append(
+            f"| {label} | {c['row']} | {esc(q['question'])} (`{c['question_id']}`) | {esc(q['answer'])} | "
+            f"`{esc(json.dumps(c['raw'], ensure_ascii=False))}` | "
+            f"`{esc(json.dumps(c['normalized'], ensure_ascii=False))}` | "
+            f"{em[0]:.0f} / {em[1]:.0f} | {f1[0]:.2f} / {f1[1]:.2f} |")
+    lines += ["", f"The normalization changed the score of {changed_score} of these {len(rows)} row(s)."]
+    return lines + [""]
+
+
 def failed_gold(questions: dict | None, failed: dict[str, list[str]]) -> dict[str, list[str]]:
     """question_id -> labels of the conditions in whose index one of its gold paragraphs failed."""
     out: dict[str, list[str]] = {}
@@ -552,7 +601,8 @@ def limitations(a, ia, ib, qa, qb, dup_md: str | None, src: dict) -> list[str]:
 
 def document(args) -> str:
     src = {k: shown(getattr(args, k)) for k in
-           ("a_scores", "b_scores", "paired", "a_manifest", "b_manifest", "graph_metrics", "dup", "notes")}
+           ("a_scores", "b_scores", "paired", "a_manifest", "b_manifest", "graph_metrics", "dup", "notes",
+            "aliases")}
     a = read_json(args.a_scores)
     if a is None:
         raise SystemExit(f"No baseline scores: {src['a_scores']}")
@@ -564,6 +614,9 @@ def document(args) -> str:
         src["b_manifest"] = shown(args.b_index_manifest)
     ia, ib, qa, qb = index_summary(ma), index_summary(mb), query_summary(ma), query_summary(mb)
     questions = load_questions(args.questions)
+    aliases = None
+    if questions is not None and args.aliases.exists():
+        aliases = score.load_aliases(args.aliases, {q["answer_id"] for q in questions.values()})
     notes = read_json(args.notes) or {}
     graph_md = args.graph_metrics.read_text(encoding="utf-8") if args.graph_metrics.exists() else None
     dup_md = args.dup.read_text(encoding="utf-8") if args.dup.exists() else None
@@ -586,6 +639,7 @@ def document(args) -> str:
     lines += structure_table(graph_md, src["graph_metrics"])
     lines += cost_table(ia, ib, qa, qb, src)
     lines += provenance(ia, ib, qa, qb, a, b)
+    lines += fallback_section(qa, qb, questions, aliases, src)
     lines += failure_cases(a, b, questions, affected, notes, entities, src)
     lines += limitations(a, ia, ib, qa, qb, dup_md, src)
     return "\n".join(lines)
@@ -606,6 +660,8 @@ def main(argv: list[str] | None = None) -> int:
     ]:
         parser.add_argument(f"--{name}", type=Path, default=DOCS / default)
     parser.add_argument("--questions", type=Path, default=freeze_subset.PROCESSED_DIR / QUESTIONS_FILE)
+    parser.add_argument("--aliases", type=Path, default=score.ALIASES_PATH,
+                        help="id_aliases.json, to score the normalization fallback's raw answers")
     parser.add_argument("--graph", action="append", default=[], metavar="LABEL=RUN_DIR",
                         help="a condition's run directory, for the extraction vs answer-generation rule")
     parser.add_argument("--out", type=Path, default=DOCS / "main-results.md")
