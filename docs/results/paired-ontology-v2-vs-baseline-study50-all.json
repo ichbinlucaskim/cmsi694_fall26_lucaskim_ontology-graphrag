@@ -1,0 +1,1210 @@
+{
+  "a": {
+    "label": "baseline",
+    "scores_file": "docs/results/baseline-study50-scores.json",
+    "scores_sha256": "bfe51adb9e98d8995cb8e1fc6e2923da1301ebe3c1733d8bda4827535c28169b",
+    "results_sha256": "2b01ce8b86f782368f5ee95487ca7223612dce76613cfdfc5040435f8248c02c",
+    "subset": "study50"
+  },
+  "b": {
+    "label": "ontology v2",
+    "scores_file": "docs/results/ontology-v2-study50-scores.json",
+    "scores_sha256": "513455a903d32041431d60634cde2dd4c4ef05f6cb497ed9b49806dd7d95ca0e",
+    "results_sha256": "5497bc5eed90c641b4ef914378810114f8aaaefd689fe1d4ec91c4f5e9583e50",
+    "subset": "study50"
+  },
+  "method": {
+    "difference": "B minus A",
+    "bootstrap": {
+      "resamples": 1000,
+      "seed": 694
+    },
+    "mcnemar": "exact two-sided binomial on discordant pairs"
+  },
+  "groups": {
+    "overall": {
+      "n": 50,
+      "outcomes": {
+        "em": {
+          "both_right": 14,
+          "a_only": 4,
+          "b_only": 5,
+          "both_wrong": 27,
+          "mcnemar_p": 1.0
+        },
+        "em_alias": {
+          "both_right": 16,
+          "a_only": 5,
+          "b_only": 5,
+          "both_wrong": 24,
+          "mcnemar_p": 1.0
+        }
+      },
+      "difference": {
+        "em": {
+          "a_mean": 0.36,
+          "b_mean": 0.38,
+          "mean": 0.02,
+          "ci95": [
+            -0.08,
+            0.14
+          ]
+        },
+        "em_alias": {
+          "a_mean": 0.42,
+          "b_mean": 0.42,
+          "mean": 0.0,
+          "ci95": [
+            -0.12,
+            0.12
+          ]
+        },
+        "f1": {
+          "a_mean": 0.4778282828282828,
+          "b_mean": 0.48055555555555557,
+          "mean": 0.0027272727272727227,
+          "ci95": [
+            -0.11393939393939397,
+            0.1193939393939394
+          ]
+        },
+        "f1_alias": {
+          "a_mean": 0.5121616161616163,
+          "b_mean": 0.520888888888889,
+          "mean": 0.008727272727272719,
+          "ci95": [
+            -0.11333333333333334,
+            0.12599999999999997
+          ]
+        },
+        "retrieval_recall": {
+          "a_mean": 0.945,
+          "b_mean": 0.91,
+          "mean": -0.035,
+          "ci95": [
+            -0.09,
+            0.01
+          ]
+        }
+      }
+    },
+    "inference": {
+      "n": 13,
+      "outcomes": {
+        "em": {
+          "both_right": 0,
+          "a_only": 0,
+          "b_only": 0,
+          "both_wrong": 13,
+          "mcnemar_p": 1.0
+        },
+        "em_alias": {
+          "both_right": 0,
+          "a_only": 0,
+          "b_only": 0,
+          "both_wrong": 13,
+          "mcnemar_p": 1.0
+        }
+      },
+      "difference": {
+        "em": {
+          "a_mean": 0.0,
+          "b_mean": 0.0,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "em_alias": {
+          "a_mean": 0.0,
+          "b_mean": 0.0,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "f1": {
+          "a_mean": 0.2329059829059829,
+          "b_mean": 0.2841880341880342,
+          "mean": 0.05128205128205127,
+          "ci95": [
+            -0.07692307692307694,
+            0.20512820512820512
+          ]
+        },
+        "f1_alias": {
+          "a_mean": 0.23675213675213674,
+          "b_mean": 0.288034188034188,
+          "mean": 0.05128205128205127,
+          "ci95": [
+            -0.07692307692307694,
+            0.20512820512820512
+          ]
+        },
+        "retrieval_recall": {
+          "a_mean": 1.0,
+          "b_mean": 1.0,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "compositional": {
+      "n": 13,
+      "outcomes": {
+        "em": {
+          "both_right": 0,
+          "a_only": 2,
+          "b_only": 2,
+          "both_wrong": 9,
+          "mcnemar_p": 1.0
+        },
+        "em_alias": {
+          "both_right": 2,
+          "a_only": 3,
+          "b_only": 2,
+          "both_wrong": 6,
+          "mcnemar_p": 1.0
+        }
+      },
+      "difference": {
+        "em": {
+          "a_mean": 0.15384615384615385,
+          "b_mean": 0.15384615384615385,
+          "mean": 0.0,
+          "ci95": [
+            -0.3076923076923077,
+            0.3076923076923077
+          ]
+        },
+        "em_alias": {
+          "a_mean": 0.38461538461538464,
+          "b_mean": 0.3076923076923077,
+          "mean": -0.07692307692307693,
+          "ci95": [
+            -0.38461538461538464,
+            0.23076923076923078
+          ]
+        },
+        "f1": {
+          "a_mean": 0.32284382284382285,
+          "b_mean": 0.2564102564102564,
+          "mean": -0.06643356643356643,
+          "ci95": [
+            -0.34615384615384615,
+            0.15384615384615385
+          ]
+        },
+        "f1_alias": {
+          "a_mean": 0.45104895104895104,
+          "b_mean": 0.4076923076923077,
+          "mean": -0.04335664335664335,
+          "ci95": [
+            -0.34615384615384615,
+            0.220979020979021
+          ]
+        },
+        "retrieval_recall": {
+          "a_mean": 1.0,
+          "b_mean": 0.8461538461538461,
+          "mean": -0.15384615384615385,
+          "ci95": [
+            -0.34615384615384615,
+            0.0
+          ]
+        }
+      }
+    },
+    "comparison": {
+      "n": 12,
+      "outcomes": {
+        "em": {
+          "both_right": 7,
+          "a_only": 1,
+          "b_only": 2,
+          "both_wrong": 2,
+          "mcnemar_p": 1.0
+        },
+        "em_alias": {
+          "both_right": 7,
+          "a_only": 1,
+          "b_only": 2,
+          "both_wrong": 2,
+          "mcnemar_p": 1.0
+        }
+      },
+      "difference": {
+        "em": {
+          "a_mean": 0.6666666666666666,
+          "b_mean": 0.75,
+          "mean": 0.08333333333333333,
+          "ci95": [
+            -0.16666666666666666,
+            0.3333333333333333
+          ]
+        },
+        "em_alias": {
+          "a_mean": 0.6666666666666666,
+          "b_mean": 0.75,
+          "mean": 0.08333333333333333,
+          "ci95": [
+            -0.16666666666666666,
+            0.3333333333333333
+          ]
+        },
+        "f1": {
+          "a_mean": 0.6666666666666666,
+          "b_mean": 0.75,
+          "mean": 0.08333333333333333,
+          "ci95": [
+            -0.16666666666666666,
+            0.3333333333333333
+          ]
+        },
+        "f1_alias": {
+          "a_mean": 0.6666666666666666,
+          "b_mean": 0.75,
+          "mean": 0.08333333333333333,
+          "ci95": [
+            -0.16666666666666666,
+            0.3333333333333333
+          ]
+        },
+        "retrieval_recall": {
+          "a_mean": 1.0,
+          "b_mean": 1.0,
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "bridge_comparison": {
+      "n": 12,
+      "outcomes": {
+        "em": {
+          "both_right": 7,
+          "a_only": 1,
+          "b_only": 1,
+          "both_wrong": 3,
+          "mcnemar_p": 1.0
+        },
+        "em_alias": {
+          "both_right": 7,
+          "a_only": 1,
+          "b_only": 1,
+          "both_wrong": 3,
+          "mcnemar_p": 1.0
+        }
+      },
+      "difference": {
+        "em": {
+          "a_mean": 0.6666666666666666,
+          "b_mean": 0.6666666666666666,
+          "mean": 0.0,
+          "ci95": [
+            -0.25,
+            0.25
+          ]
+        },
+        "em_alias": {
+          "a_mean": 0.6666666666666666,
+          "b_mean": 0.6666666666666666,
+          "mean": 0.0,
+          "ci95": [
+            -0.25,
+            0.25
+          ]
+        },
+        "f1": {
+          "a_mean": 0.7222222222222223,
+          "b_mean": 0.6666666666666666,
+          "mean": -0.05555555555555555,
+          "ci95": [
+            -0.3333333333333333,
+            0.19444444444444445
+          ]
+        },
+        "f1_alias": {
+          "a_mean": 0.7222222222222223,
+          "b_mean": 0.6666666666666666,
+          "mean": -0.05555555555555555,
+          "ci95": [
+            -0.3333333333333333,
+            0.19444444444444445
+          ]
+        },
+        "retrieval_recall": {
+          "a_mean": 0.7708333333333334,
+          "b_mean": 0.7916666666666666,
+          "mean": 0.020833333333333332,
+          "ci95": [
+            -0.041666666666666664,
+            0.08333333333333333
+          ]
+        }
+      }
+    }
+  },
+  "excluded": [],
+  "groups_excluding": null,
+  "per_question": [
+    {
+      "question_id": "c8c5f3ee0baf11ebab90acde48001122",
+      "type": "inference",
+      "gold_answer": "Uliana of Tver",
+      "a_answer": "unknown",
+      "b_answer": "Alexandra of Lithuania",
+      "a_em": 0.0,
+      "a_em_alias": 0.0,
+      "a_f1": 0.0,
+      "a_f1_alias": 0.0,
+      "a_retrieval_recall": 1.0,
+      "b_em": 0.0,
+      "b_em_alias": 0.0,
+      "b_f1": 0.3333333333333333,
+      "b_f1_alias": 0.3333333333333333,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "d4ae7b5e0bdc11eba7f7acde48001122",
+      "type": "compositional",
+      "gold_answer": "Ayutthaya",
+      "a_answer": "unknown",
+      "b_answer": "unknown",
+      "a_em": 0.0,
+      "a_em_alias": 0.0,
+      "a_f1": 0.0,
+      "a_f1_alias": 0.0,
+      "a_retrieval_recall": 1.0,
+      "b_em": 0.0,
+      "b_em_alias": 0.0,
+      "b_f1": 0.0,
+      "b_f1_alias": 0.0,
+      "b_retrieval_recall": 0.5
+    },
+    {
+      "question_id": "549d1a63086a11ebbd5fac1f6bf848b6",
+      "type": "comparison",
+      "gold_answer": "no",
+      "a_answer": "no",
+      "b_answer": "no",
+      "a_em": 1.0,
+      "a_em_alias": 1.0,
+      "a_f1": 1.0,
+      "a_f1_alias": 1.0,
+      "a_retrieval_recall": 1.0,
+      "b_em": 1.0,
+      "b_em_alias": 1.0,
+      "b_f1": 1.0,
+      "b_f1_alias": 1.0,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "90c8793c087411ebbd67ac1f6bf848b6",
+      "type": "bridge_comparison",
+      "gold_answer": "Return To Cabin By The Lake",
+      "a_answer": "Return to Cabin by the Lake",
+      "b_answer": "unknown",
+      "a_em": 1.0,
+      "a_em_alias": 1.0,
+      "a_f1": 1.0,
+      "a_f1_alias": 1.0,
+      "a_retrieval_recall": 0.75,
+      "b_em": 0.0,
+      "b_em_alias": 0.0,
+      "b_f1": 0.0,
+      "b_f1_alias": 0.0,
+      "b_retrieval_recall": 0.5
+    },
+    {
+      "question_id": "36a3fe2a0baf11ebab90acde48001122",
+      "type": "inference",
+      "gold_answer": "Richard Burke, 2nd Earl of Clanricarde",
+      "a_answer": "Ulick Burke, 3rd Earl of Clanricarde",
+      "b_answer": "Ulick Burke, 3rd Earl of Clanricarde",
+      "a_em": 0.0,
+      "a_em_alias": 0.0,
+      "a_f1": 0.6666666666666666,
+      "a_f1_alias": 0.6666666666666666,
+      "a_retrieval_recall": 1.0,
+      "b_em": 0.0,
+      "b_em_alias": 0.0,
+      "b_f1": 0.6666666666666666,
+      "b_f1_alias": 0.6666666666666666,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "e61479860bda11eba7f7acde48001122",
+      "type": "compositional",
+      "gold_answer": "Reykjavík",
+      "a_answer": "Kingston",
+      "b_answer": "Kingston, Jamaica",
+      "a_em": 0.0,
+      "a_em_alias": 0.0,
+      "a_f1": 0.0,
+      "a_f1_alias": 0.0,
+      "a_retrieval_recall": 1.0,
+      "b_em": 0.0,
+      "b_em_alias": 0.0,
+      "b_f1": 0.0,
+      "b_f1_alias": 0.0,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "787f51ac097311ebbdb0ac1f6bf848b6",
+      "type": "comparison",
+      "gold_answer": "Find A Place To Die",
+      "a_answer": "Find a Place to Die",
+      "b_answer": "The Path of Torment",
+      "a_em": 1.0,
+      "a_em_alias": 1.0,
+      "a_f1": 1.0,
+      "a_f1_alias": 1.0,
+      "a_retrieval_recall": 1.0,
+      "b_em": 0.0,
+      "b_em_alias": 0.0,
+      "b_f1": 0.0,
+      "b_f1_alias": 0.0,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "e82674bd089311ebbd75ac1f6bf848b6",
+      "type": "bridge_comparison",
+      "gold_answer": "A Pistol For Ringo",
+      "a_answer": "Los Hijos de Fierro",
+      "b_answer": "A Pistol for Ringo",
+      "a_em": 0.0,
+      "a_em_alias": 0.0,
+      "a_f1": 0.0,
+      "a_f1_alias": 0.0,
+      "a_retrieval_recall": 1.0,
+      "b_em": 1.0,
+      "b_em_alias": 1.0,
+      "b_f1": 1.0,
+      "b_f1_alias": 1.0,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "48137be00baf11ebab90acde48001122",
+      "type": "inference",
+      "gold_answer": "Abdul Qadir Najmuddin",
+      "a_answer": "unknown",
+      "b_answer": "unknown",
+      "a_em": 0.0,
+      "a_em_alias": 0.0,
+      "a_f1": 0.0,
+      "a_f1_alias": 0.0,
+      "a_retrieval_recall": 1.0,
+      "b_em": 0.0,
+      "b_em_alias": 0.0,
+      "b_f1": 0.0,
+      "b_f1_alias": 0.0,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "62e8b66a0bdc11eba7f7acde48001122",
+      "type": "compositional",
+      "gold_answer": "New York",
+      "a_answer": "New York, New York",
+      "b_answer": "New York, New York",
+      "a_em": 0.0,
+      "a_em_alias": 1.0,
+      "a_f1": 0.6666666666666666,
+      "a_f1_alias": 1.0,
+      "a_retrieval_recall": 1.0,
+      "b_em": 0.0,
+      "b_em_alias": 1.0,
+      "b_f1": 0.6666666666666666,
+      "b_f1_alias": 1.0,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "e4d6a06c08a111ebbd7aac1f6bf848b6",
+      "type": "comparison",
+      "gold_answer": "Adolf Fischhof",
+      "a_answer": "Adolf Fischhof",
+      "b_answer": "Adolf Fischhof",
+      "a_em": 1.0,
+      "a_em_alias": 1.0,
+      "a_f1": 1.0,
+      "a_f1_alias": 1.0,
+      "a_retrieval_recall": 1.0,
+      "b_em": 1.0,
+      "b_em_alias": 1.0,
+      "b_f1": 1.0,
+      "b_f1_alias": 1.0,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "711cc23a088011ebbd6cac1f6bf848b6",
+      "type": "bridge_comparison",
+      "gold_answer": "A Man Of Mayfair",
+      "a_answer": "unknown",
+      "b_answer": "unknown",
+      "a_em": 0.0,
+      "a_em_alias": 0.0,
+      "a_f1": 0.0,
+      "a_f1_alias": 0.0,
+      "a_retrieval_recall": 0.5,
+      "b_em": 0.0,
+      "b_em_alias": 0.0,
+      "b_f1": 0.0,
+      "b_f1_alias": 0.0,
+      "b_retrieval_recall": 0.5
+    },
+    {
+      "question_id": "21ec1e0e0baf11ebab90acde48001122",
+      "type": "inference",
+      "gold_answer": "Henrietta Maria of France",
+      "a_answer": "unknown",
+      "b_answer": "unknown",
+      "a_em": 0.0,
+      "a_em_alias": 0.0,
+      "a_f1": 0.0,
+      "a_f1_alias": 0.0,
+      "a_retrieval_recall": 1.0,
+      "b_em": 0.0,
+      "b_em_alias": 0.0,
+      "b_f1": 0.0,
+      "b_f1_alias": 0.0,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "8abaaafe0bdc11eba7f7acde48001122",
+      "type": "compositional",
+      "gold_answer": "18 February 1703",
+      "a_answer": "18 February 1703",
+      "b_answer": "unknown",
+      "a_em": 1.0,
+      "a_em_alias": 1.0,
+      "a_f1": 1.0,
+      "a_f1_alias": 1.0,
+      "a_retrieval_recall": 1.0,
+      "b_em": 0.0,
+      "b_em_alias": 0.0,
+      "b_f1": 0.0,
+      "b_f1_alias": 0.0,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "3afdad9c086f11ebbd62ac1f6bf848b6",
+      "type": "comparison",
+      "gold_answer": "Patrick Janvier",
+      "a_answer": "Patrick Janvier",
+      "b_answer": "Patrick Janvier",
+      "a_em": 1.0,
+      "a_em_alias": 1.0,
+      "a_f1": 1.0,
+      "a_f1_alias": 1.0,
+      "a_retrieval_recall": 1.0,
+      "b_em": 1.0,
+      "b_em_alias": 1.0,
+      "b_f1": 1.0,
+      "b_f1_alias": 1.0,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "103f164e088e11ebbd70ac1f6bf848b6",
+      "type": "bridge_comparison",
+      "gold_answer": "Madam Satan",
+      "a_answer": "Madam Satan",
+      "b_answer": "Madam Satan",
+      "a_em": 1.0,
+      "a_em_alias": 1.0,
+      "a_f1": 1.0,
+      "a_f1_alias": 1.0,
+      "a_retrieval_recall": 0.75,
+      "b_em": 1.0,
+      "b_em_alias": 1.0,
+      "b_f1": 1.0,
+      "b_f1_alias": 1.0,
+      "b_retrieval_recall": 0.75
+    },
+    {
+      "question_id": "fcd1f6ba0baf11ebab90acde48001122",
+      "type": "inference",
+      "gold_answer": "Patrick Lyon, 3rd Earl of Strathmore and Kinghorne",
+      "a_answer": "John Lyon, 4th Earl of Strathmore and Kinghorne",
+      "b_answer": "John Lyon, 4th Earl of Strathmore and Kinghorne",
+      "a_em": 0.0,
+      "a_em_alias": 0.0,
+      "a_f1": 0.75,
+      "a_f1_alias": 0.7999999999999999,
+      "a_retrieval_recall": 1.0,
+      "b_em": 0.0,
+      "b_em_alias": 0.0,
+      "b_f1": 0.75,
+      "b_f1_alias": 0.7999999999999999,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "3581ccec0bdd11eba7f7acde48001122",
+      "type": "compositional",
+      "gold_answer": "Serbian",
+      "a_answer": "Yugoslav",
+      "b_answer": "unknown",
+      "a_em": 0.0,
+      "a_em_alias": 0.0,
+      "a_f1": 0.0,
+      "a_f1_alias": 0.0,
+      "a_retrieval_recall": 1.0,
+      "b_em": 0.0,
+      "b_em_alias": 0.0,
+      "b_f1": 0.0,
+      "b_f1_alias": 0.0,
+      "b_retrieval_recall": 0.0
+    },
+    {
+      "question_id": "569f6717097d11ebbdb0ac1f6bf848b6",
+      "type": "comparison",
+      "gold_answer": "Alkohol",
+      "a_answer": "Alkohol",
+      "b_answer": "Alkohol",
+      "a_em": 1.0,
+      "a_em_alias": 1.0,
+      "a_f1": 1.0,
+      "a_f1_alias": 1.0,
+      "a_retrieval_recall": 1.0,
+      "b_em": 1.0,
+      "b_em_alias": 1.0,
+      "b_f1": 1.0,
+      "b_f1_alias": 1.0,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "4782cd7d087e11ebbd6bac1f6bf848b6",
+      "type": "bridge_comparison",
+      "gold_answer": "The Olsen Gang'S Big Score",
+      "a_answer": "The Olsen Gang's Big Score",
+      "b_answer": "The Olsen Gang's Big Score",
+      "a_em": 1.0,
+      "a_em_alias": 1.0,
+      "a_f1": 1.0,
+      "a_f1_alias": 1.0,
+      "a_retrieval_recall": 0.75,
+      "b_em": 1.0,
+      "b_em_alias": 1.0,
+      "b_f1": 1.0,
+      "b_f1_alias": 1.0,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "9d570e6e0baf11ebab90acde48001122",
+      "type": "inference",
+      "gold_answer": "Hatshepsut",
+      "a_answer": "Thutmose II",
+      "b_answer": "Thutmose II",
+      "a_em": 0.0,
+      "a_em_alias": 0.0,
+      "a_f1": 0.0,
+      "a_f1_alias": 0.0,
+      "a_retrieval_recall": 1.0,
+      "b_em": 0.0,
+      "b_em_alias": 0.0,
+      "b_f1": 0.0,
+      "b_f1_alias": 0.0,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "805844f80bdd11eba7f7acde48001122",
+      "type": "compositional",
+      "gold_answer": "Fairfax",
+      "a_answer": "unknown",
+      "b_answer": "unknown",
+      "a_em": 0.0,
+      "a_em_alias": 0.0,
+      "a_f1": 0.0,
+      "a_f1_alias": 0.0,
+      "a_retrieval_recall": 1.0,
+      "b_em": 0.0,
+      "b_em_alias": 0.0,
+      "b_f1": 0.0,
+      "b_f1_alias": 0.0,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "f998c58c091b11ebbdaeac1f6bf848b6",
+      "type": "comparison",
+      "gold_answer": "yes",
+      "a_answer": "no",
+      "b_answer": "no",
+      "a_em": 0.0,
+      "a_em_alias": 0.0,
+      "a_f1": 0.0,
+      "a_f1_alias": 0.0,
+      "a_retrieval_recall": 1.0,
+      "b_em": 0.0,
+      "b_em_alias": 0.0,
+      "b_f1": 0.0,
+      "b_f1_alias": 0.0,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "53ab316c08b911ebbd88ac1f6bf848b6",
+      "type": "bridge_comparison",
+      "gold_answer": "The Devil'S Hairpin",
+      "a_answer": "The Devil's Hairpin",
+      "b_answer": "The Devil's Hairpin",
+      "a_em": 1.0,
+      "a_em_alias": 1.0,
+      "a_f1": 1.0,
+      "a_f1_alias": 1.0,
+      "a_retrieval_recall": 0.75,
+      "b_em": 1.0,
+      "b_em_alias": 1.0,
+      "b_f1": 1.0,
+      "b_f1_alias": 1.0,
+      "b_retrieval_recall": 0.75
+    },
+    {
+      "question_id": "be0a16240baf11ebab90acde48001122",
+      "type": "inference",
+      "gold_answer": "Princess Mary of Great Britain",
+      "a_answer": "Princess Caroline of Nassau-Usingen",
+      "b_answer": "Princess Caroline of Nassau-Usingen",
+      "a_em": 0.0,
+      "a_em_alias": 0.0,
+      "a_f1": 0.4444444444444445,
+      "a_f1_alias": 0.4444444444444445,
+      "a_retrieval_recall": 1.0,
+      "b_em": 0.0,
+      "b_em_alias": 0.0,
+      "b_f1": 0.4444444444444445,
+      "b_f1_alias": 0.4444444444444445,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "407810d40bdd11eba7f7acde48001122",
+      "type": "compositional",
+      "gold_answer": "Toronto, Ontario",
+      "a_answer": "Toronto",
+      "b_answer": "Toronto",
+      "a_em": 0.0,
+      "a_em_alias": 1.0,
+      "a_f1": 0.6666666666666666,
+      "a_f1_alias": 1.0,
+      "a_retrieval_recall": 1.0,
+      "b_em": 0.0,
+      "b_em_alias": 1.0,
+      "b_f1": 0.6666666666666666,
+      "b_f1_alias": 1.0,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "f75d22fa095d11ebbdafac1f6bf848b6",
+      "type": "comparison",
+      "gold_answer": "Age Of The Dragons",
+      "a_answer": "Age of the Dragons",
+      "b_answer": "Age of the Dragons",
+      "a_em": 1.0,
+      "a_em_alias": 1.0,
+      "a_f1": 1.0,
+      "a_f1_alias": 1.0,
+      "a_retrieval_recall": 1.0,
+      "b_em": 1.0,
+      "b_em_alias": 1.0,
+      "b_f1": 1.0,
+      "b_f1_alias": 1.0,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "8b165288088911ebbd6eac1f6bf848b6",
+      "type": "bridge_comparison",
+      "gold_answer": "The Mcconnell Story",
+      "a_answer": "The McConnell Story",
+      "b_answer": "The McConnell Story",
+      "a_em": 1.0,
+      "a_em_alias": 1.0,
+      "a_f1": 1.0,
+      "a_f1_alias": 1.0,
+      "a_retrieval_recall": 0.5,
+      "b_em": 1.0,
+      "b_em_alias": 1.0,
+      "b_f1": 1.0,
+      "b_f1_alias": 1.0,
+      "b_retrieval_recall": 0.75
+    },
+    {
+      "question_id": "8eb5dfe20bb011ebab90acde48001122",
+      "type": "inference",
+      "gold_answer": "Alessandro Ruspoli, 7th Prince of Cerveteri",
+      "a_answer": "Francesco Ruspoli, 8th Prince of Cerveteri",
+      "b_answer": "unknown",
+      "a_em": 0.0,
+      "a_em_alias": 0.0,
+      "a_f1": 0.6666666666666666,
+      "a_f1_alias": 0.6666666666666666,
+      "a_retrieval_recall": 1.0,
+      "b_em": 0.0,
+      "b_em_alias": 0.0,
+      "b_f1": 0.0,
+      "b_f1_alias": 0.0,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "05155b180bde11eba7f7acde48001122",
+      "type": "compositional",
+      "gold_answer": "University of Perpetual Help System DALTA",
+      "a_answer": "University of the Philippines Open University",
+      "b_answer": "University of Perpetual Help System DALTA",
+      "a_em": 0.0,
+      "a_em_alias": 0.0,
+      "a_f1": 0.3636363636363636,
+      "a_f1_alias": 0.3636363636363636,
+      "a_retrieval_recall": 1.0,
+      "b_em": 1.0,
+      "b_em_alias": 1.0,
+      "b_f1": 1.0,
+      "b_f1_alias": 1.0,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "5ac1f04908d311ebbd96ac1f6bf848b6",
+      "type": "comparison",
+      "gold_answer": "yes",
+      "a_answer": "yes",
+      "b_answer": "yes",
+      "a_em": 1.0,
+      "a_em_alias": 1.0,
+      "a_f1": 1.0,
+      "a_f1_alias": 1.0,
+      "a_retrieval_recall": 1.0,
+      "b_em": 1.0,
+      "b_em_alias": 1.0,
+      "b_f1": 1.0,
+      "b_f1_alias": 1.0,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "78b84f3608db11ebbd9cac1f6bf848b6",
+      "type": "bridge_comparison",
+      "gold_answer": "Adieu Bonaparte",
+      "a_answer": "Adieu Bonaparte",
+      "b_answer": "Adieu Bonaparte",
+      "a_em": 1.0,
+      "a_em_alias": 1.0,
+      "a_f1": 1.0,
+      "a_f1_alias": 1.0,
+      "a_retrieval_recall": 1.0,
+      "b_em": 1.0,
+      "b_em_alias": 1.0,
+      "b_f1": 1.0,
+      "b_f1_alias": 1.0,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "9fdd38980baf11ebab90acde48001122",
+      "type": "inference",
+      "gold_answer": "Troilo I de' Rossi",
+      "a_answer": "Alessandro Vitelli",
+      "b_answer": "unknown",
+      "a_em": 0.0,
+      "a_em_alias": 0.0,
+      "a_f1": 0.0,
+      "a_f1_alias": 0.0,
+      "a_retrieval_recall": 1.0,
+      "b_em": 0.0,
+      "b_em_alias": 0.0,
+      "b_f1": 0.0,
+      "b_f1_alias": 0.0,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "38fdf5420bda11eba7f7acde48001122",
+      "type": "compositional",
+      "gold_answer": "L.A.",
+      "a_answer": "Los Angeles",
+      "b_answer": "Hollywood, California",
+      "a_em": 0.0,
+      "a_em_alias": 1.0,
+      "a_f1": 0.0,
+      "a_f1_alias": 1.0,
+      "a_retrieval_recall": 1.0,
+      "b_em": 0.0,
+      "b_em_alias": 0.0,
+      "b_f1": 0.0,
+      "b_f1_alias": 0.5,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "77119398087411ebbd67ac1f6bf848b6",
+      "type": "comparison",
+      "gold_answer": "Just Imagine",
+      "a_answer": "The Apocalypse Code",
+      "b_answer": "Just Imagine",
+      "a_em": 0.0,
+      "a_em_alias": 0.0,
+      "a_f1": 0.0,
+      "a_f1_alias": 0.0,
+      "a_retrieval_recall": 1.0,
+      "b_em": 1.0,
+      "b_em_alias": 1.0,
+      "b_f1": 1.0,
+      "b_f1_alias": 1.0,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "bf3e001408c111ebbd8bac1f6bf848b6",
+      "type": "bridge_comparison",
+      "gold_answer": "Gambling On The High Seas",
+      "a_answer": "The Buttercup Chain",
+      "b_answer": "The Buttercup Chain",
+      "a_em": 0.0,
+      "a_em_alias": 0.0,
+      "a_f1": 0.0,
+      "a_f1_alias": 0.0,
+      "a_retrieval_recall": 0.75,
+      "b_em": 0.0,
+      "b_em_alias": 0.0,
+      "b_f1": 0.0,
+      "b_f1_alias": 0.0,
+      "b_retrieval_recall": 0.75
+    },
+    {
+      "question_id": "67d898240bb011ebab90acde48001122",
+      "type": "inference",
+      "gold_answer": "Isabelle of Luxembourg",
+      "a_answer": "unknown",
+      "b_answer": "Mary of Artois",
+      "a_em": 0.0,
+      "a_em_alias": 0.0,
+      "a_f1": 0.0,
+      "a_f1_alias": 0.0,
+      "a_retrieval_recall": 1.0,
+      "b_em": 0.0,
+      "b_em_alias": 0.0,
+      "b_f1": 0.3333333333333333,
+      "b_f1_alias": 0.3333333333333333,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "26c35f920bdb11eba7f7acde48001122",
+      "type": "compositional",
+      "gold_answer": "Georgia O'Keeffe",
+      "a_answer": "unknown",
+      "b_answer": "Alfred Stieglitz",
+      "a_em": 0.0,
+      "a_em_alias": 0.0,
+      "a_f1": 0.0,
+      "a_f1_alias": 0.0,
+      "a_retrieval_recall": 1.0,
+      "b_em": 0.0,
+      "b_em_alias": 0.0,
+      "b_f1": 0.0,
+      "b_f1_alias": 0.8,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "debaf1c5084c11ebbd56ac1f6bf848b6",
+      "type": "comparison",
+      "gold_answer": "James Pender",
+      "a_answer": "unknown",
+      "b_answer": "unknown",
+      "a_em": 0.0,
+      "a_em_alias": 0.0,
+      "a_f1": 0.0,
+      "a_f1_alias": 0.0,
+      "a_retrieval_recall": 1.0,
+      "b_em": 0.0,
+      "b_em_alias": 0.0,
+      "b_f1": 0.0,
+      "b_f1_alias": 0.0,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "3f894264086411ebbd5eac1f6bf848b6",
+      "type": "bridge_comparison",
+      "gold_answer": "5 År – Som Vi Så Dem",
+      "a_answer": "5 År – Som Vi Så Dem",
+      "b_answer": "5 År – som vi så dem",
+      "a_em": 1.0,
+      "a_em_alias": 1.0,
+      "a_f1": 1.0,
+      "a_f1_alias": 1.0,
+      "a_retrieval_recall": 0.5,
+      "b_em": 1.0,
+      "b_em_alias": 1.0,
+      "b_f1": 1.0,
+      "b_f1_alias": 1.0,
+      "b_retrieval_recall": 0.5
+    },
+    {
+      "question_id": "6c80bc4e0bb011ebab90acde48001122",
+      "type": "inference",
+      "gold_answer": "Margaret Montgomerie",
+      "a_answer": "unknown",
+      "b_answer": "Anne Livingstone",
+      "a_em": 0.0,
+      "a_em_alias": 0.0,
+      "a_f1": 0.0,
+      "a_f1_alias": 0.0,
+      "a_retrieval_recall": 1.0,
+      "b_em": 0.0,
+      "b_em_alias": 0.0,
+      "b_f1": 0.0,
+      "b_f1_alias": 0.0,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "38779cfe0bda11eba7f7acde48001122",
+      "type": "compositional",
+      "gold_answer": "Tennessee",
+      "a_answer": "unknown",
+      "b_answer": "unknown",
+      "a_em": 0.0,
+      "a_em_alias": 0.0,
+      "a_f1": 0.0,
+      "a_f1_alias": 0.0,
+      "a_retrieval_recall": 1.0,
+      "b_em": 0.0,
+      "b_em_alias": 0.0,
+      "b_f1": 0.0,
+      "b_f1_alias": 0.0,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "a469ea08084b11ebbd56ac1f6bf848b6",
+      "type": "comparison",
+      "gold_answer": "Robert Von Zimmermann",
+      "a_answer": "unknown",
+      "b_answer": "Robert Von Zimmermann",
+      "a_em": 0.0,
+      "a_em_alias": 0.0,
+      "a_f1": 0.0,
+      "a_f1_alias": 0.0,
+      "a_retrieval_recall": 1.0,
+      "b_em": 1.0,
+      "b_em_alias": 1.0,
+      "b_f1": 1.0,
+      "b_f1_alias": 1.0,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "8474fb5e08a811ebbd7fac1f6bf848b6",
+      "type": "bridge_comparison",
+      "gold_answer": "Jára Cimrman Lying, Sleeping",
+      "a_answer": "Lying, Sleeping",
+      "b_answer": "Mr",
+      "a_em": 0.0,
+      "a_em_alias": 0.0,
+      "a_f1": 0.6666666666666666,
+      "a_f1_alias": 0.6666666666666666,
+      "a_retrieval_recall": 1.0,
+      "b_em": 0.0,
+      "b_em_alias": 0.0,
+      "b_f1": 0.0,
+      "b_f1_alias": 0.0,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "52599bce0bb011ebab90acde48001122",
+      "type": "inference",
+      "gold_answer": "Charles, Duke of Lower Lorraine",
+      "a_answer": "unknown",
+      "b_answer": "Gerberga of Lower Lorraine",
+      "a_em": 0.0,
+      "a_em_alias": 0.0,
+      "a_f1": 0.0,
+      "a_f1_alias": 0.0,
+      "a_retrieval_recall": 1.0,
+      "b_em": 0.0,
+      "b_em_alias": 0.0,
+      "b_f1": 0.6666666666666665,
+      "b_f1_alias": 0.6666666666666665,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "8ecf15540bdb11eba7f7acde48001122",
+      "type": "compositional",
+      "gold_answer": "Paris",
+      "a_answer": "Paris",
+      "b_answer": "Poland",
+      "a_em": 1.0,
+      "a_em_alias": 1.0,
+      "a_f1": 1.0,
+      "a_f1_alias": 1.0,
+      "a_retrieval_recall": 1.0,
+      "b_em": 0.0,
+      "b_em_alias": 0.0,
+      "b_f1": 0.0,
+      "b_f1_alias": 0.0,
+      "b_retrieval_recall": 0.5
+    },
+    {
+      "question_id": "ab28bfb6097d11ebbdb0ac1f6bf848b6",
+      "type": "comparison",
+      "gold_answer": "Mama'S Little Pirate",
+      "a_answer": "Mama's Little Pirate",
+      "b_answer": "Mama's Little Pirate",
+      "a_em": 1.0,
+      "a_em_alias": 1.0,
+      "a_f1": 1.0,
+      "a_f1_alias": 1.0,
+      "a_retrieval_recall": 1.0,
+      "b_em": 1.0,
+      "b_em_alias": 1.0,
+      "b_f1": 1.0,
+      "b_f1_alias": 1.0,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "16b5529e085d11ebbd5cac1f6bf848b6",
+      "type": "bridge_comparison",
+      "gold_answer": "Det Drønner Gjennom Dalen",
+      "a_answer": "Det drønner gjennom dalen",
+      "b_answer": "Det drønner gjennom dalen",
+      "a_em": 1.0,
+      "a_em_alias": 1.0,
+      "a_f1": 1.0,
+      "a_f1_alias": 1.0,
+      "a_retrieval_recall": 1.0,
+      "b_em": 1.0,
+      "b_em_alias": 1.0,
+      "b_f1": 1.0,
+      "b_f1_alias": 1.0,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "e9dc3da00bae11ebab90acde48001122",
+      "type": "inference",
+      "gold_answer": "Hürrem Sultan",
+      "a_answer": "Nurbu Sultan",
+      "b_answer": "Nurbaniu Sultan",
+      "a_em": 0.0,
+      "a_em_alias": 0.0,
+      "a_f1": 0.5,
+      "a_f1_alias": 0.5,
+      "a_retrieval_recall": 1.0,
+      "b_em": 0.0,
+      "b_em_alias": 0.0,
+      "b_f1": 0.5,
+      "b_f1_alias": 0.5,
+      "b_retrieval_recall": 1.0
+    },
+    {
+      "question_id": "c7134f820bdd11eba7f7acde48001122",
+      "type": "compositional",
+      "gold_answer": "6 June 1945",
+      "a_answer": "1945",
+      "b_answer": "6 June 1945",
+      "a_em": 0.0,
+      "a_em_alias": 0.0,
+      "a_f1": 0.5,
+      "a_f1_alias": 0.5,
+      "a_retrieval_recall": 1.0,
+      "b_em": 1.0,
+      "b_em_alias": 1.0,
+      "b_f1": 1.0,
+      "b_f1_alias": 1.0,
+      "b_retrieval_recall": 1.0
+    }
+  ]
+}

@@ -210,6 +210,11 @@ cp runs/ontology-v2/study50/scores.json docs/results/ontology-v2-study50-scores.
 python scripts/compare_paired.py \
   --a docs/results/baseline-study50-scores.json --a-label baseline \
   --b docs/results/ontology-v2-study50-scores.json --b-label "ontology v2" \
+  --out-json docs/results/paired-ontology-v2-vs-baseline-study50-all.json \
+  --out-md docs/results/paired-ontology-v2-vs-baseline-study50-all.md
+python scripts/compare_paired.py \
+  --a docs/results/baseline-study50-scores.json --a-label baseline \
+  --b docs/results/ontology-v2-study50-scores.json --b-label "ontology v2" \
   --exclude 8ecf15540bdb11eba7f7acde48001122 \
   --out-json docs/results/paired-ontology-v2-vs-baseline-study50.json \
   --out-md docs/results/paired-ontology-v2-vs-baseline-study50.md
@@ -219,4 +224,7 @@ python scripts/main_results.py --overwrite --require-complete \
 
 The excluded question is the one whose gold paragraph failed in the ontology
 index (`docs/results/ontology-v2-study50-index.md`); the paired results are
-reported both with and without it.
+reported both with and without it. Failure reasons the script's rules cannot
+decide, or that the evidence contradicts, are written by hand in
+`docs/results/failure-notes-study50.json` and marked as the analyst's
+judgement.

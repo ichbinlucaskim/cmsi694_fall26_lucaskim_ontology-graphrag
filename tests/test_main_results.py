@@ -98,6 +98,47 @@ class FallbackTest(unittest.TestCase):
         self.assertIn("`al.jsonl` not found", text)
 
 
+def diff(mean, lo, hi):
+    return {"mean": mean, "ci95": [lo, hi]}
+
+
+def paired_group(n, a_only, b_only, p, em, recall, f1=None):
+    return {"n": n, "outcomes": {"em_alias": {"both_right": 0, "a_only": a_only, "b_only": b_only,
+                                              "both_wrong": n - a_only - b_only, "mcnemar_p": p}},
+            "difference": {"em_alias": em, "f1_alias": f1 or em, "retrieval_recall": recall}}
+
+
+class SupportTest(unittest.TestCase):
+    def scores(self, em, recall):
+        return {"overall": {"em_alias": {"mean": em}, "retrieval_recall": {"mean": recall}},
+                "per_question": [row("q1", "inference", 0)]}
+
+    def test_no_difference_shown(self):
+        paired = {"groups": {"overall": paired_group(50, 5, 5, 1.0, diff(0, -0.12, 0.12), diff(-0.035, -0.09, 0.01)),
+                             "inference": paired_group(13, 0, 0, 1.0, diff(0, 0, 0), diff(0, 0, 0),
+                                                       f1=diff(0.05, -0.08, 0.2))},
+                  "excluded": ["q46"],
+                  "groups_excluding": {"overall": paired_group(49, 4, 5, 1.0, diff(0.02, -0.1, 0.12), diff(0, 0, 0))}}
+        text = "\n".join(mr.support_section(self.scores(0.42, 0.945), self.scores(0.42, 0.91), paired, None))
+        self.assertIn("a paired difference of 0.0 [-12.0, +12.0] points, McNemar p 1, 5 vs 5", text)
+        self.assertIn("(n = 49): +2.0 [-10.0, +12.0] points", text)
+        self.assertIn("do not show that the ontology changed answer accuracy in either direction", text)
+        self.assertIn("Every per-type interval", text)
+        self.assertIn("a retrieval loss is not shown", text)
+        self.assertIn("answered 0 and ontology v2 0 of 13 right, with every gold paragraph retrieved", text)
+        self.assertIn("did not make any of them answerable", text)
+
+    def test_difference_shown(self):
+        paired = {"groups": {"overall": paired_group(50, 0, 9, 0.004, diff(0.18, 0.08, 0.28), diff(0, 0, 0)),
+                             "comparison": paired_group(12, 0, 5, 0.06, diff(0.4, 0.1, 0.7), diff(0, 0, 0))}}
+        text = "\n".join(mr.support_section(self.scores(0.3, 1), self.scores(0.48, 1), paired, None))
+        self.assertIn("outside what the interval and test attribute to chance", text)
+        self.assertIn("Intervals excluding zero: comparison; each type has 12 to 12 questions.", text)
+
+    def test_pending_without_paired(self):
+        self.assertIn("PENDING", "\n".join(mr.support_section(self.scores(0.4, 1), None, None, None)))
+
+
 class DocumentTest(unittest.TestCase):
     def run_main(self, tmp: Path, *extra: str) -> str:
         argv = [f"--{k}={tmp / v}" for k, v in [

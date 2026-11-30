@@ -66,6 +66,18 @@ PENDING = "PENDING"
 CASES_PER_TYPE = 2
 METRIC_LABELS = {"em": "EM", "em_alias": "EM (aliases)", "f1": "F1", "f1_alias": "F1 (aliases)",
                  "retrieval_recall": "Retrieval recall"}
+# Recorded by hand after the study50 query (SCRUM-22); not derived from the inputs.
+FALLBACK_KNOWN_BUG = (
+    "**Known bug in the fallback rule.** The rule keeps the first sentence and ends a sentence at a "
+    "period, whitespace and a capital letter, so an abbreviation such as Mr., St. or Dr. is read as a "
+    "sentence end: the ontology v2 answer \"Mr. Ace\" (question 44) was cut to \"Mr\". "
+    "`normalize_answer` was not changed for this study, so the scores above use the rule as it ran."
+)
+FOLLOW_UP = [
+    "Fix the abbreviation bug in `normalize_answer` (`scripts/run_condition.py`), then re-normalize "
+    "both study50 runs with `python scripts/run_condition.py renormalize` (no model calls) and "
+    "re-score them.",
+]
 STRUCTURE_ROWS = [
     "Entities",
     "Relations",
@@ -307,6 +319,88 @@ def reading(paired: dict) -> list[str]:
     return [text]
 
 
+def covers_zero(d: dict) -> bool:
+    return d["ci95"][0] <= 0 <= d["ci95"][1]
+
+
+def support_section(a: dict, b: dict | None, paired: dict | None, graph_md: str | None) -> list[str]:
+    """Plain statements of what the results show, each derived from the numbers it cites."""
+    lines = ["## What the numbers support and do not support", ""]
+    if not (b and paired):
+        return lines + [pending("needs both scored runs and the paired comparison"), ""]
+    groups_ = paired["groups"]
+    g = groups_["overall"]
+    o, d = g["outcomes"]["em_alias"], g["difference"]["em_alias"]
+    em = f"EM with aliases {pct(a['overall']['em_alias']['mean'])} ({A_LABEL}) and " \
+         f"{pct(b['overall']['em_alias']['mean'])} ({B_LABEL})"
+    shown = not covers_zero(d) and o["mcnemar_p"] < 0.05
+    text = (f"- **Answer accuracy.** {em}: a paired difference of {diff_cell(d)} points, "
+            f"McNemar p {p_value(o['mcnemar_p'])}, {o['a_only']} vs {o['b_only']} questions right in only one condition.")
+    if paired.get("groups_excluding"):
+        ge = paired["groups_excluding"]["overall"]
+        oe, de = ge["outcomes"]["em_alias"], ge["difference"]["em_alias"]
+        shown_e = not covers_zero(de) and oe["mcnemar_p"] < 0.05
+        text += (f" Without question(s) " + ", ".join(f"`{q}`" for q in paired["excluded"])
+                 + f" (n = {ge['n']}): {diff_cell(de)} points, McNemar p {p_value(oe['mcnemar_p'])}.")
+    else:
+        shown_e = shown
+    if not shown and not shown_e:
+        text += (" The numbers do not show that the ontology changed answer accuracy in either direction; "
+                 "they also do not show that it had no effect, since an interval this wide is consistent "
+                 "with a sizable gain or loss.")
+    else:
+        text += " The difference is outside what the interval and test attribute to chance in at least one version."
+    lines.append(text)
+
+    types = [t for t in groups_ if t != "overall"]
+    sizes = f"{min(groups_[t]['n'] for t in types)} to {max(groups_[t]['n'] for t in types)}"
+    apart = [t for t in types for m in ("em_alias", "f1_alias") if not covers_zero(groups_[t]["difference"][m])]
+    lines.append(
+        "- **Per question type.** " + (
+            "Every per-type interval for EM and F1 with aliases includes zero, so no type shows a difference; "
+            f"with {sizes} questions per type the intervals are wide." if not apart else
+            "Intervals excluding zero: " + ", ".join(sorted(set(apart))) + f"; each type has {sizes} questions."))
+
+    r = g["difference"]["retrieval_recall"]
+    drops = [f"{t} {diff_cell(groups_[t]['difference']['retrieval_recall'])}" for t in types
+             if groups_[t]["difference"]["retrieval_recall"]["mean"] < 0]
+    lines.append(
+        f"- **Retrieval.** Recall of gold paragraphs: {pct(a['overall']['retrieval_recall']['mean'])} ({A_LABEL}) and "
+        f"{pct(b['overall']['retrieval_recall']['mean'])} ({B_LABEL}), difference {diff_cell(r)}. "
+        + ("The interval includes zero, so a retrieval loss is not shown. " if covers_zero(r)
+           else "The interval excludes zero. ")
+        + (f"Types with lower recall under {B_LABEL}: {'; '.join(drops)}." if drops else ""))
+
+    inf = groups_.get("inference")
+    if inf:
+        oi = inf["outcomes"]["em_alias"]
+        ra, rb = oi["both_right"] + oi["a_only"], oi["both_right"] + oi["b_only"]
+        full = all(s["retrieval_recall"] == 1 for run in (a, b) for s in run["per_question"]
+                   if s["type"] == "inference")
+        lines.append(
+            f"- **Inference questions.** {A_LABEL} answered {ra} and {B_LABEL} {rb} of {inf['n']} right"
+            + (", with every gold paragraph retrieved in both conditions" if full else "")
+            + f" (F1 with aliases difference {diff_cell(inf['difference']['f1_alias'])}). "
+            + ("The ontology did not make any of them answerable. " if rb == 0 else "")
+            + "See the next section.")
+
+    rows = markdown_table(graph_md, "Metrics") if graph_md else {}
+    header = rows.get("", [])
+    if A_LABEL in header and B_LABEL in header and "Entity-type conformance" in rows:
+        ia, ib = header.index(A_LABEL), header.index(B_LABEL)
+        conf = "; ".join(f"{name.lower()} {rows[name][ia]} vs {rows[name][ib]}"
+                         for name in ("Entity-type conformance", "Relation conformance") if name in rows)
+        lines.append(
+            f"- **Graph structure.** The two graphs differ: {conf} ({A_LABEL} vs {B_LABEL}). "
+            "This describes one graph per condition and is not a sampling estimate. Together with the answer "
+            "results above, the numbers do not show that the more ontology-conformant graph led to better answers.")
+    return lines + [""]
+
+
+def follow_up() -> list[str]:
+    return ["## Follow-up work", "", *(f"- {item}" for item in FOLLOW_UP), ""]
+
+
 def structure_table(graph_md: str | None, src: str) -> list[str]:
     lines = ["## Graph structure", ""]
     if graph_md is None:
@@ -436,7 +530,8 @@ def fallback_section(qa, qb, questions, aliases: dict[str, list[str]] | None, sr
             f"`{esc(json.dumps(c['raw'], ensure_ascii=False))}` | "
             f"`{esc(json.dumps(c['normalized'], ensure_ascii=False))}` | "
             f"{em[0]:.0f} / {em[1]:.0f} | {f1[0]:.2f} / {f1[1]:.2f} |")
-    lines += ["", f"The normalization changed the score of {changed_score} of these {len(rows)} row(s)."]
+    lines += ["", f"The normalization changed the score of {changed_score} of these {len(rows)} row(s).",
+              "", FALLBACK_KNOWN_BUG]
     return lines + [""]
 
 
@@ -627,14 +722,9 @@ def document(args) -> str:
         label, _, run_dir = spec.partition("=")
         entities[label] = graph_entities(Path(run_dir))
 
-    lines = [
-        "# Main results: baseline vs ontology v2, study50 (SCRUM-22, SCRUM-23)",
-        "",
-        "Written by `scripts/main_results.py` from committed files; every number below is read from "
-        "the file named with it. Lines starting with PENDING mark parts whose input does not exist yet.",
-        "",
-    ]
+    lines = []
     lines += main_table(a, b, paired, src)
+    lines += support_section(a, b, paired, graph_md)
     lines += inference_section(a, b)
     lines += structure_table(graph_md, src["graph_metrics"])
     lines += cost_table(ia, ib, qa, qb, src)
@@ -642,7 +732,13 @@ def document(args) -> str:
     lines += fallback_section(qa, qb, questions, aliases, src)
     lines += failure_cases(a, b, questions, affected, notes, entities, src)
     lines += limitations(a, ia, ib, qa, qb, dup_md, src)
-    return "\n".join(lines)
+    lines += follow_up()
+    body = "\n".join(lines)
+    intro = ("Written by `scripts/main_results.py` from committed files; every number below is read from "
+             "the file named with it.")
+    if re.search(rf"\b{PENDING}\b", body):
+        intro += f" Lines starting with {PENDING} mark parts whose input does not exist yet."
+    return "\n".join(["# Main results: baseline vs ontology v2, study50 (SCRUM-22, SCRUM-23)", "", intro, "", body])
 
 
 def main(argv: list[str] | None = None) -> int:
