@@ -193,3 +193,38 @@ python scripts/compare_conditions.py --baseline baseline --treatment ontology --
 ```
 
 The comparison is written to `docs/results/ontology-vs-baseline-smoke10.md`.
+
+## Main results (study50)
+
+`scores.json` lives under the git-ignored `runs/`, so a copy of each study50
+scores file is committed as `docs/results/<run>-study50-scores.json`.
+`compare_paired.py` pairs two scored runs by question: outcome counts (both
+right, A only, B only, both wrong), the paired difference in EM, F1 and
+retrieval recall with a bootstrap 95% interval, and an exact McNemar test.
+`main_results.py` writes `docs/results/main-results.md` from committed files
+only, and marks any part whose input is missing with `PENDING`.
+
+```
+python scripts/score.py --run-dir runs/ontology-v2/study50
+cp runs/ontology-v2/study50/scores.json docs/results/ontology-v2-study50-scores.json
+python scripts/compare_paired.py \
+  --a docs/results/baseline-study50-scores.json --a-label baseline \
+  --b docs/results/ontology-v2-study50-scores.json --b-label "ontology v2" \
+  --out-json docs/results/paired-ontology-v2-vs-baseline-study50-all.json \
+  --out-md docs/results/paired-ontology-v2-vs-baseline-study50-all.md
+python scripts/compare_paired.py \
+  --a docs/results/baseline-study50-scores.json --a-label baseline \
+  --b docs/results/ontology-v2-study50-scores.json --b-label "ontology v2" \
+  --exclude 8ecf15540bdb11eba7f7acde48001122 \
+  --out-json docs/results/paired-ontology-v2-vs-baseline-study50.json \
+  --out-md docs/results/paired-ontology-v2-vs-baseline-study50.md
+python scripts/main_results.py --overwrite --require-complete \
+  --graph baseline=runs/baseline/study50 --graph "ontology v2=runs/ontology-v2/study50"
+```
+
+The excluded question is the one whose gold paragraph failed in the ontology
+index (`docs/results/ontology-v2-study50-index.md`); the paired results are
+reported both with and without it. Failure reasons the script's rules cannot
+decide, or that the evidence contradicts, are written by hand in
+`docs/results/failure-notes-study50.json` and marked as the analyst's
+judgement.

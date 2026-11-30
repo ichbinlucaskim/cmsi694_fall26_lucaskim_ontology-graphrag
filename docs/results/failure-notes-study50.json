@@ -1,0 +1,6 @@
+{
+  "_about": "Hand-written failure reasons read by scripts/main_results.py, keyed by question ID and condition label. Each is the analyst's judgement from the evidence it cites, and replaces the script's automatic rule for that question and condition.",
+  "8abaaafe0bdc11eba7f7acde48001122": {
+    "ontology v2": "answer generation (analyst's judgement: both gold paragraphs were retrieved and state the date; neither graph has an entity for 18 February 1703, yet the baseline answered correctly from the same paragraphs, so the missing entity does not explain the answer \"unknown\")"
+  }
+}
